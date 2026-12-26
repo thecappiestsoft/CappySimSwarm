@@ -1,5 +1,7 @@
 # CappySimSwarm
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [CappySimSwarm na CappySoft.pl](https://cappysoft.pl/2026/12/26/cappysimswarm/)
+
 **Każda osoba prowadzi jedną mrówkę i widzi tylko 3 × 3 pola. Nikt nie zna mapy, a na rzutniku i tak powstaje droga do jedzenia.** Lekcja o tym, jak z prostych zachowań wielu osób bierze się porządek, którego nikt nie zaplanował (emergencja). Dla klas 5–8 i szkoły średniej: biologia, informatyka, WOS, godzina wychowawcza.
 
 Działa w przeglądarce, bez kont i bez instalacji, po polsku i angielsku. Bez telefonów działa też offline z jednego pliku [`dist/CappySimSwarm.html`](dist/CappySimSwarm.html).
