@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+/* Pomiar kolonii bez ekranu. node tools/tune.js [przebiegi=100] [minuty=6] [nazwa=wartość …] */
+const S = require('../js/sim.js'), n = +process.argv[2] || 100, min = +process.argv[3] || 6, params = Object.fromEntries(process.argv.slice(4).map(x => x.split('=')).map(([k, v]) => [k, +v]));
+const med = a => a.sort((x, y) => x - y)[a.length >> 1];
+let ok = 0, seeds = [], sh = [], t0 = Date.now(); for (let i = 0; i < n; i++) { const s = S.create({ scene: 'roads', seed: 1000 + i * 77, params }); for (let t = 0; t < min * 60 * S.TPS; t++) S.step(s); const p = S.share(s); sh.push(p === null ? 0 : p); if (p >= .6) ok++; seeds.push(s.seeds); }
+console.log(`dwie drogi: krótsza wygrywa w ${ok}/${n}, udział: mediana ${med(sh).toFixed(2)}, najmniej ${sh[0].toFixed(2)}; nasiona: mediana ${med(seeds)}; ${((Date.now() - t0) / n).toFixed(0)} ms na przebieg`);
+for (const scene of S.SCENES) for (const mode of ['smell', 'command']) { const a = [], tr = [], first = []; for (let i = 0; i < Math.min(20, n); i++) { const s = S.create({ scene, mode, seed: 5 + i * 31, params }); let f = 0; for (let t = 0; t < 5 * 60 * S.TPS; t++) { S.step(s); if (!f && t % 20 === 0 && S.trail(s)) f = t / S.TPS; } a.push(s.seeds); first.push(f || 999); const x = S.trail(s); tr.push(x ? x.len / x.best : 9); } console.log(scene.padEnd(6), mode.padEnd(8), 'nasiona po 5 min: mediana', med(a), 'od', a[0], 'do', a[a.length - 1], '| ścieżka po', med(first), 's | droga/najkrótsza', med(tr).toFixed(2)); }
