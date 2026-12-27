@@ -6,17 +6,23 @@
 <title>CappySimSwarm</title>
 <meta name="description" content="Każdy uczeń jest jedną mrówką i widzi tylko 3×3 pola, a na rzutniku i tak powstaje droga do jedzenia. / Every student is one ant with a 3×3 view, yet a road to the food appears on the big screen.">
 <meta name="theme-color" content="#0c1d17">
+<meta name="cappy-a11y" content="v1">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/phone.css">
+<link rel="stylesheet" href="css/cappy-a11y.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Przejdź do treści</a>
 <div id="home"></div>
 <div id="stage" hidden></div>
 <div id="phone" hidden></div>
-<div id="toast" role="status" hidden></div>
+<div id="toast" hidden></div>
+<div id="a11y-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="a11y-alert" class="sr-only" role="alert"></div>
 <dialog id="dlg"></dialog>
 <div id="print" aria-hidden="true"></div>
+<script src="js/cappy-a11y.js"></script>
 <script src="js/kapi-room.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/sim.js"></script>
