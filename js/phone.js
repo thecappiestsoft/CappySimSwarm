@@ -5,15 +5,16 @@
 const C = G.CSW, { L, h, btn, pic, seeds } = C, K = G.CappyRoom, S = C.sim, A = C.art;
 let el = null, room = null, view = '', V = null, cvs = null, raf = 0, press = { d: -1, t: 0 }, T = null, hold = 0, myRules = null, editor = null, readyLang = '';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* brak wibracji */ } }, int = (x, a, b, d) => Number.isInteger(x) && x >= a && x <= b ? x : d;
+let phase = '', byKey = 0, said = '';
 const kapi = mood => pic(A.bustSvg({ hat: 'ant', mood }), 'pk'), DIR = () => [L('góra', 'up'), L('prawo', 'right'), L('dół', 'down'), L('lewo', 'left')];
 
 /* ---------- wejście ---------- */
 function mount(root) { el = root; el.hidden = false; document.body.className = 'is-phone'; document.documentElement.lang = C.getLang(); addEventListener('keydown', key); addEventListener('blur', stop); start(); }
 async function start() { say(L('Łączę…', 'Connecting…')); const link = K.parseJoin(location.hash); try { const g = await K.resumeJoin(C.room.cfg()); if (g && (!link || link.code === g.code)) return joined(g); if (g) g.leave(); } catch (e) { /* tamtego pokoju już nie ma */ } form(!!link); }
 const foot = () => { const p = h('p', 'pfoot', '© 2026 '), a = h('a', '', 'CappySoft.pl'); a.href = 'https://cappysoft.pl'; a.target = '_blank'; a.rel = 'noopener'; p.append(a); return p; };
-const say = (t, ...more) => { stopDraw(); view = ''; el.replaceChildren(h('main', 'pm', kapi('calm'), h('h1', '', 'CappySimSwarm'), h('p', '', t), ...more, foot())); };
+const say = (t, ...more) => { stopDraw(); view = ''; el.replaceChildren(h('main', 'pm', kapi('calm'), h('h1', '', 'CappySimSwarm'), h('p', '', t), ...more, foot())); phase = ''; mainNow().id = 'main'; pageTitle('CappySimSwarm'); announce(t); };
 function form(auto) {
-  const f = h('div', 'pj'); say(L('Wpisz kod z ekranu, a zostaniesz mrówką. Bez konta i bez nazwiska.', 'Enter the code on the screen and become an ant. No account and no surname.'), f, btn('lnk', L('English', 'Polski'), () => { C.setLang(L('en', 'pl')); document.documentElement.lang = C.getLang(); form(false); }));
+  const f = h('div', 'pj'); say(L('Wpisz kod z ekranu, a zostaniesz mrówką. Bez konta i bez nazwiska.', 'Enter the code on the screen and become an ant. No account and no surname.'), f, btn('lnk', L('English', 'Polski'), () => { C.setLang(L('en', 'pl')); document.documentElement.lang = C.getLang(); form(false); const b = el.querySelector('.lnk'); if (b) b.focus({ preventScroll: true }); }));
   const j = K.ui.join(f, C.room.cfg(), { nick: false, lang: C.getLang(), onJoin: joined }); if (auto) j.submit();
 }
 function joined(g) { room = g; view = ''; room.on('state data me status end round', draw); room.on('message', m => { if (m.type === 'v') { take(m.data); } if (m.reply) m.reply(1); }); draw(); }
@@ -30,10 +31,12 @@ function take(d) {
 }
 function draw() {
   if (!room) return; if (!['connected', 'reconnecting', 'connecting'].includes(room.status)) return over(room.status); const v = clean(); if (v.lang !== C.getLang()) { C.setLang(v.lang); document.documentElement.lang = v.lang; view = ''; }
-  const r = room.round, k = [v.s, v.m, v.n, v.lang, v.s === 'vote' && r ? [r.open, r.voted].join() : '', v.s === 'talk' ? v.got + '/' + v.fol : ''].join('|'); if (k !== view) { view = k; screen(v); }
-  const w = el.querySelector('.pw'); if (w) { w.hidden = room.status === 'connected'; w.textContent = L('Brak połączenia, łączę ponownie…', 'No connection, reconnecting…'); } info();
+  const r = room.round, k = [v.s, v.m, v.n, v.lang, v.s === 'vote' && r ? [r.open, r.voted].join() : '', v.s === 'talk' ? v.got + '/' + v.fol : ''].join('|'); if (k !== view) { view = k; fresh(v); }
+  const w = el.querySelector('.pw'); if (w) { const ok = room.status === 'connected'; w.textContent = L('Brak połączenia, łączę ponownie…', 'No connection, reconnecting…'); if (w.hidden && !ok) announce(w.textContent); w.hidden = ok; } info();
 }
-function shell(cls, title, ...kids) { const w = h('p', 'pw'); w.hidden = true; el.replaceChildren(h('div', 'ps ' + cls, h('header', 'pt', h('b', '', title), h('small', '', K.cleanText(String((room.me && room.me.nick) || ''), 24))), w, ...kids)); }
+/** cappy-a11y v1: nowy etap lekcji przenosi fokus na treść (albo na planszę) i jest ogłaszany. */
+function fresh(v) { const had = el.contains(document.activeElement), next = v.s + v.m !== phase; phase = v.s + v.m; if (next) screen(v); else keepFocus(el, () => screen(v)); const m = mainNow(), b = m && m.querySelector('.big'), t = el.querySelector('h1'), to = cvs && cvs.tabIndex === 0 ? cvs : m; if (to && (next || had) && document.activeElement === document.body) to.focus({ preventScroll: true }); if (next && t) announce(t.textContent + (b ? '. ' + b.textContent : '')); }
+function shell(cls, title, ...kids) { const w = h('p', 'pw'); w.hidden = true; el.replaceChildren(h('div', 'ps ' + cls, h('header', 'pt', h('h1', '', title), h('small', '', K.cleanText(String((room.me && room.me.nick) || ''), 24))), w, ...kids)); const m = el.querySelector('main'); m.tabIndex = -1; m.id = 'main'; pageTitle('CappySimSwarm', title); }
 function screen(v) {
   stopDraw(); T = null; editor = null;
   if (v.s === 'play' || v.s === 'watch' || v.s === 'pause') return board(v);
@@ -47,9 +50,12 @@ function screen(v) {
 }
 
 /* ---------- plansza ---------- */
+function play(c) { c.setAttribute('role', 'application'); c.tabIndex = 0; }
+/** Widoczne dopiero, gdy trafi na nie fokus: ruch bez celowania w planszę. */
+const arrows = () => { const d = h('div', 'arrows', ...DIR().map((t, i) => btn('', ['↑', '→', '↓', '←'][i] + ' ' + t, () => { byKey = performance.now(); act(i); }))); d.setAttribute('role', 'group'); d.setAttribute('aria-label', L('Kierunek', 'Direction')); return d; };
 function board(v) {
-  const watch = v.m === 'rules' || v.s === 'pause'; cvs = h('canvas', 'pg'); cvs.setAttribute('role', 'img'); const st = h('p', 'pi'); st.setAttribute('role', 'status'); const takeB = btn('go take', '', () => act(4)); takeB.hidden = watch;
-  shell('board', v.m === 'command' ? L('Kapi rządzi', 'Kapi in charge') : v.m === 'rules' ? L('Mrówka działa sama', 'The ant runs itself') : L('Twoja mrówka', 'Your ant'), h('main', 'pb', h('div', 'gw', cvs)), h('div', 'pz', st, takeB)); el.querySelector('.ps').dataset.m = v.m; if (!watch) pointer(); if (v.s === 'pause') el.querySelector('.ps').classList.add('off'); loop(); info();
+  const watch = v.m === 'rules' || v.s === 'pause'; cvs = h('canvas', 'pg'); cvs.setAttribute('role', 'img'); if (!watch) play(cvs); const st = h('p', 'pi'); st.setAttribute('role', 'status'); const takeB = btn('go take', '', () => act(4)); takeB.hidden = watch;
+  shell('board', v.m === 'command' ? L('Kapi rządzi', 'Kapi in charge') : v.m === 'rules' ? L('Mrówka działa sama', 'The ant runs itself') : L('Twoja mrówka', 'Your ant'), h('main', 'pb', h('div', 'gw', cvs)), h('div', 'pz', st, watch ? '' : arrows(), takeB)); el.querySelector('.ps').dataset.m = v.m; if (!watch) pointer(); if (v.s === 'pause') el.querySelector('.ps').classList.add('off'); loop(); info();
 }
 function info() {
   const st = el && el.querySelector('.pi'), b = el && el.querySelector('.take'), D = T || V; if (!st || !D) { if (st) st.textContent = L('Czekam na swoją mrówkę…', 'Waiting for your ant…'); return; }
@@ -58,7 +64,7 @@ function info() {
   else if (T) t = T.say; else if (m === 'command') t = V.m >= 0 ? L('Kapi mówi: wszyscy w ', 'Kapi says: everyone ') + L(['górę', 'prawo', 'dół', 'lewo'], ['up', 'right', 'down', 'left'])[V.m] + '!' : L('Kapi się zastanawia…', 'Kapi is thinking…');
   else t = D.y ? L('Niesiesz nasiono. Idź za domkiem.', 'You carry a seed. Follow the little house.') : here === 4 ? L('Nasiono! Weź je.', 'A seed! Take it.') : L('Szukaj nasion. Za zapachem ktoś już szedł.', 'Look for seeds. Someone has walked where it smells.');
   if (st.textContent !== t) st.textContent = t; if (b) { b.disabled = !(here === 4 && !D.y); b.textContent = D.y ? L('Niesiesz nasiono', 'Carrying a seed') : L('Weź nasiono', 'Take the seed'); }
-  if (cvs) { const n = [1, 5, 7, 3], side = D.R === 1 ? n : [7, 13, 17, 11], w = [L('puste', 'empty'), L('ściana', 'wall'), L('woda', 'water'), L('mrowisko', 'nest'), L('nasiono', 'seed')], lab = side.map((i, d) => DIR()[d] + ': ' + w[D.c[i * 2]] + (D.c[i * 2 + 1] > 1 ? L(', zapach ', ', scent ') + D.c[i * 2 + 1] : '')).join('; '); if (cvs.getAttribute('aria-label') !== lab) cvs.setAttribute('aria-label', lab); }
+  if (cvs) { const n = [1, 5, 7, 3], side = D.R === 1 ? n : [7, 13, 17, 11], w = [L('puste', 'empty'), L('ściana', 'wall'), L('woda', 'water'), L('mrowisko', 'nest'), L('nasiono', 'seed')], lab = side.map((i, d) => DIR()[d] + ': ' + w[D.c[i * 2]] + (D.c[i * 2 + 1] > 1 ? L(', zapach ', ', scent ') + D.c[i * 2 + 1] : '')).join('; '); if (cvs.getAttribute('aria-label') !== lab) { cvs.setAttribute('aria-label', lab); if (performance.now() - byKey < 1500 && lab !== said) { said = lab; announce(lab); } } }
 }
 function act(d) { press = { d, t: performance.now() }; if (T) return tutAct(d); if (room && room.status === 'connected') room.cast('go', { d }); if (d === 4) buzz(15); }
 function stop() { clearInterval(hold); hold = 0; }
@@ -67,7 +73,7 @@ function pointer() {
   const dir = e => { const r = cvs.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, D = T || V, z = D ? .5 / (2 * D.R + 1) : .17; return Math.abs(x) < z && Math.abs(y) < z ? 4 : Math.abs(x) > Math.abs(y) ? x > 0 ? 1 : 3 : y > 0 ? 2 : 0; }; let d = -1;
   cvs.addEventListener('pointerdown', e => { e.preventDefault(); stop(); d = dir(e); act(d); try { cvs.setPointerCapture(e.pointerId); } catch (x) { /* mysz */ } if (d < 4) hold = setInterval(() => act(d), 260); }); cvs.addEventListener('pointermove', e => { if (hold) { const n = dir(e); if (n < 4) d = n; } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cvs.addEventListener(n, stop);
 }
-function key(e) { if (!cvs || !cvs.isConnected || /^(INPUT|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, ' ': 4 }[e.key]; if (d === undefined || !el.querySelector('.take') || el.querySelector('.take').hidden || (d === 4 && e.target.tagName === 'BUTTON')) return; e.preventDefault(); act(d); }
+function key(e) { if (!cvs || !cvs.isConnected || /^(INPUT|SELECT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, ' ': 4 }[e.key]; if (d === undefined || !el.querySelector('.take') || el.querySelector('.take').hidden || (d === 4 && e.target.tagName === 'BUTTON') || (/^[wasd]$/.test(e.key) && e.target !== cvs)) return; /* cappy-a11y v1: litery działają tylko na planszy (2.1.4) */ e.preventDefault(); byKey = performance.now(); act(d); }
 
 /* ---------- rysunek ---------- */
 function stopDraw() { cancelAnimationFrame(raf); raf = 0; cvs = null; stop(); }
@@ -98,8 +104,8 @@ function me(x, X, Y, z, D, now) {
 /* ---------- samouczek: własna mini-plansza 5 × 5 w telefonie ---------- */
 let P = null;                                                                  // położenie na mini-planszy; T to gotowy wycinek w takim kształcie jak z sieci
 function tutorial() {
-  P = { x: 1, y: 2, carry: false, done: false, d: 1, tau: new Array(25).fill(0) }; tutView(); const st = h('p', 'pi'); st.setAttribute('role', 'status'); cvs = h('canvas', 'pg'); cvs.setAttribute('role', 'img');
-  shell('board', L('Ćwiczenie', 'Practice'), h('main', 'pb', h('div', 'gw', cvs)), h('div', 'pz', st, btn('go take', '', () => act(4)))); el.querySelector('.ps').dataset.m = 'smell'; pointer(); loop(); info();
+  P = { x: 1, y: 2, carry: false, done: false, d: 1, tau: new Array(25).fill(0) }; tutView(); const st = h('p', 'pi'); st.setAttribute('role', 'status'); cvs = h('canvas', 'pg'); play(cvs);
+  shell('board', L('Ćwiczenie', 'Practice'), h('main', 'pb', h('div', 'gw', cvs)), h('div', 'pz', st, arrows(), btn('go take', '', () => act(4)))); el.querySelector('.ps').dataset.m = 'smell'; pointer(); loop(); info();
 }
 const SEED = [3, 1], HOME = [0, 2];
 function tutView() {
