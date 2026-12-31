@@ -48,6 +48,12 @@ Pokój prowadzi [CappyRoom](https://github.com/thecappiestsoft/CappyRoom): bez k
 
 Czysty JavaScript, bez zależności. `node tools/bundle.js` składa jeden plik, `node tools/test.js` sprawdza silnik, a `node tools/room-test.js` całą lekcję w Chrome z telefonami przez lokalny przekaźnik.
 
+## Program na Windows, macOS i Linux
+
+Gotowe wersje, które działają bez internetu i przeglądarki, są w [wydaniach](https://github.com/thecappiestsoft/CappySimSwarm/releases/latest). Nie mają płatnego podpisu, więc przy pierwszym uruchomieniu system pokaże ostrzeżenie.
+
+Buduje je GitHub Actions z folderu [`desktop/`](desktop): podnieś wersję w `desktop/package.json`, scal zmianę i dodaj tag z tym samym numerem, np. `v1.0.1`. Paczki trafią do szkicu wydania.
+
 ## Licencja
 
 MIT, © 2026 [CappySoft.pl](https://cappysoft.pl). Przy tworzeniu pomagała sztuczna inteligencja.
