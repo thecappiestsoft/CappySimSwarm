@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CappySimSwarm</title>
+<title>CappySimSwarm – symulacja mrowiska dla całej klasy</title>
+<link rel="canonical" href="https://app.cappysoft.pl/CappySimSwarm/">
+<style>.cs-o{display:inline-block;margin-left:.75em;padding:4px 0;color:inherit;text-decoration:underline}html[lang|=en] .cs-o>[lang=pl],html:not([lang|=en]) .cs-o>[lang=en]{display:none}</style>
 <meta name="description" content="Każdy uczeń jest jedną mrówką i widzi tylko 3×3 pola, a na rzutniku i tak powstaje droga do jedzenia. / Every student is one ant with a 3×3 view, yet a road to the food appears on the big screen.">
 <meta name="theme-color" content="#0c1d17">
 <meta name="cappy-a11y" content="v1">
@@ -78,7 +80,8 @@ if (e) e.focus({ preventScroll: true });
 }), { once: true });
 }
 const mainNow = () => { const m = [...document.querySelectorAll('main')].find(x => x.getClientRects().length); if (m && !m.hasAttribute('tabindex')) m.tabIndex = -1; return m; };
-const pageTitle = (app, screen) => { document.title = screen && screen !== app ? screen + ' – ' + app : app; const s = document.querySelector('.skip-link'); if (s) s.textContent = document.documentElement.lang === 'en' ? 'Skip to content' : 'Przejdź do treści'; };
+const TYTUL = document.title;
+const pageTitle = (app, screen) => { document.title = screen && screen !== app ? screen + ' – ' + app : document.documentElement.lang === 'en' ? app : TYTUL; const s = document.querySelector('.skip-link'); if (s) s.textContent = document.documentElement.lang === 'en' ? 'Skip to content' : 'Przejdź do treści'; };
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.skip-link')) { e.preventDefault(); const m = mainNow(); if (m) m.focus(); } });
 const rovingRadios = root => root.querySelectorAll('[role=radiogroup]').forEach(g => { const l = [...g.querySelectorAll('[role=radio]')], on = l.find(x => x.getAttribute('aria-checked') === 'true') || l[0]; l.forEach(x => { x.tabIndex = x === on ? 0 : -1; }); });
 document.addEventListener('keydown', e => {
@@ -1707,7 +1710,7 @@ const ph = h('input', ''); ph.type = 'checkbox'; ph.checked = P.phones; ph.oncha
 const link = (t, u) => { const a = h('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
 home.replaceChildren(h('header', 'top', h('b', 'logo', 'CappySimSwarm'), h('div', 'lang', lb('pl'), lb('en'))), h('main', '', h('section', 'hero', pic(C.art.bustSvg({ hat: 'ant', mood: 'happy' }), 'hk'), h('div', '', h('h1', '', L('Nikt nie zna mapy, a kolonia i tak znajdzie drogę', 'Nobody knows the map, yet the colony finds the way')), h('p', '', L('Każda osoba prowadzi jedną mrówkę i widzi tylko 3×3 pola. Na rzutniku powstaje ścieżka, której nikt nie zaplanował.', 'Everyone steers one ant and sees only 3×3 squares. A trail that nobody planned appears on the big screen.')))), h('h2', '', L('Łąka', 'Meadow')), pick(L('Łąka', 'Meadow'), scenes, P.scene, k => { P.scene = k; }), h('h2', '', L('Lekcja', 'Lesson')), pick(L('Lekcja', 'Lesson'), [['full', L('Cała, około 45 minut', 'Full, about 45 minutes'), L('Cztery rundy: ślepe mrówki, Kapi rządzi, reguły uczniów, Kapi depcze.', 'Four rounds: blind ants, Kapi in charge, students’ rules, Kapi tramples.')], ['short', L('Krótka, około 20 minut', 'Short, about 20 minutes'), L('Dwie rundy: ślepe mrówki i Kapi depcze.', 'Two rounds: blind ants and Kapi tramples.')]], P.variant, k => { P.variant = k; }),
 h('div', 'opts', h('div', 'step', h('span', '', L('Długość rundy', 'Round length')), minus, mn, plus), h('label', 'chk', ph, L('Uczniowie dołączą telefonami (do 60 osób, potrzebny internet)', 'Students join with phones (up to 60, needs the internet)'))), h('div', 'row', btn('go xl', L('Zacznij lekcję', 'Start the lesson'), begin), (() => { const a = h('a', 'lnk', L('Dołącz jako mrówka', 'Join as an ant')); a.href = '#dolacz'; a.onclick = () => setTimeout(() => location.reload(), 0); return a; })())),
-h('footer', '', '© 2026 ', link('CappySoft.pl', 'https://cappysoft.pl'), ' · ', link(L('Kod na GitHubie', 'Code on GitHub'), 'https://github.com/thecappiestsoft/CappySimSwarm'), ' · ', L('licencja MIT', 'MIT licence')));
+h('footer', '', '© 2026 ', link('CappySoft.pl', 'https://cappysoft.pl'), ' · ', link(L('O aplikacji na CappySoft.pl', 'About this app on CappySoft.pl'), 'https://cappysoft.pl/2026/12/26/cappysimswarm/'), ' · ', link(L('Kod na GitHubie', 'Code on GitHub'), 'https://github.com/thecappiestsoft/CappySimSwarm'), ' · ', L('licencja MIT', 'MIT licence')));
 requestAnimationFrame(() => thumbs.forEach(([k, c]) => { const s = S.create({ scene: k, seed: 12, params: { ants: 40 } }); for (let i = 0; i < 700; i++) S.step(s); C.world.make(c).draw(s, { calm: true }); }));
 }
 R.mount({ go: (i, d) => { if (playing() && !F.paused && sim.mode !== 'rules') queue.push({ k: 'go', a: i, v: d }); }, man: (i, v) => { if (playing()) { queue.push({ k: 'man', a: i, v }); } }, step: () => F ? F.step : '', roomChanged: () => { if (!F) return phoneState(); phoneState(); if (!playing() && F.step !== 'book' && !/^a\d/.test(F.step)) side(); if (!stage.querySelector('.panel').hidden) { const o = stage.querySelector('.pl'); if (!o || !R.room) panel(); } } });
