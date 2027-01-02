@@ -56,7 +56,8 @@ function openDialog(d) {
 
 // cappy-a11y v1 – link „Przejdź do treści”, tytuł strony, wybór strzałkami w grupie role="radiogroup"
 const mainNow = () => { const m = [...document.querySelectorAll('main')].find(x => x.getClientRects().length); if (m && !m.hasAttribute('tabindex')) m.tabIndex = -1; return m; };
-const pageTitle = (app, screen) => { document.title = screen && screen !== app ? screen + ' – ' + app : app; const s = document.querySelector('.skip-link'); if (s) s.textContent = document.documentElement.lang === 'en' ? 'Skip to content' : 'Przejdź do treści'; };
+const TYTUL = document.title;
+const pageTitle = (app, screen) => { document.title = screen && screen !== app ? screen + ' – ' + app : document.documentElement.lang === 'en' ? app : TYTUL; const s = document.querySelector('.skip-link'); if (s) s.textContent = document.documentElement.lang === 'en' ? 'Skip to content' : 'Przejdź do treści'; };
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.skip-link')) { e.preventDefault(); const m = mainNow(); if (m) m.focus(); } });
 const rovingRadios = root => root.querySelectorAll('[role=radiogroup]').forEach(g => { const l = [...g.querySelectorAll('[role=radio]')], on = l.find(x => x.getAttribute('aria-checked') === 'true') || l[0]; l.forEach(x => { x.tabIndex = x === on ? 0 : -1; }); });
 document.addEventListener('keydown', e => {
